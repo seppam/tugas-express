@@ -1,54 +1,55 @@
 const productService = require("../services/productService");
+const { successResponse } = require("../utils/response");
+const asyncHandler = require("../middlewares/asyncHandler");
 
-exports.createProduct = async (req, res) => {
-  try {
-    const product = await productService.createProduct(req.body);
-    res.status(201).json(product);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: err.message });
-  }
-};
 
-exports.getProducts = async (req, res) => {
-  try {
-    const products = await productService.getProducts();
-    res.json(products);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: err.message });
-  }
-};
+exports.createProduct = asyncHandler(async (req, res) => {
+    const product = await productService.createProduct(req.body, req.user.id);
+    return successResponse(
+      res,
+      201,
+      "Product created successfully",
+      product
+    );
+});
 
-exports.getProductById = async (req, res) => {
-  try {
+exports.getProducts = asyncHandler(async (req, res) => {
+    const products = await productService.getProducts(req.query);
+    return successResponse(
+      res,
+      200,
+      "Products fetched successfully",
+      products
+    );
+});
+
+exports.getProductById = asyncHandler(async (req, res) => {
     const product = await productService.getProductById(req.params.id);
-    if (!product) return res.status(404).json({ message: "Not found" });
-    res.json(product);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: err.message });
-  }
-};
+    return successResponse(
+      res,
+      200,
+      "Product fetched successfully",
+      product
+    );
+});
 
-exports.updateProduct = async (req, res) => {
-  try {
-    const product = await productService.updateProduct(req.params.id, req.body);
-    if (!product) return res.status(404).json({ message: "Not found" });
-    res.json(product);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: err.message });
-  }
-};
+exports.updateProduct = asyncHandler(async (req, res) => {
+    const product = await productService.updateProduct(req.params.id, req.body, req.user.id);
+    return successResponse(
+      res,
+      200,
+      "Product updated successfully",
+      product
+    );
+});
 
-exports.deleteProduct = async (req, res) => {
-  try {
-    const product = await productService.deleteProduct(req.params.id);
-    if (!product) return res.status(404).json({ message: "Not found" });
-    res.json({ message: "Deleted successfully" });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: err.message });
-  }
-};
+exports.deleteProduct = asyncHandler(async (req, res) => {
+    const product = await productService.deleteProduct(req.params.id, req.user.id); 
+    return successResponse(
+      res,
+      200,
+      "Product deleted successfully",
+      product
+    );
+});
+
